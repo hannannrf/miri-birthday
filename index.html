@@ -19,11 +19,14 @@
   --body:'VT323', monospace;
 }
 *{box-sizing:border-box}
+[hidden]{display:none!important}
 html,body{margin:0;min-height:100dvh;background:var(--bg);color:var(--ink);font-family:var(--body);font-size:22px;line-height:1.35}
 body::after{content:"";position:fixed;inset:0;pointer-events:none;background:repeating-linear-gradient(0deg,rgba(0,0,0,.18) 0 1px,transparent 1px 3px);z-index:50}
 #stars{position:fixed;inset:0;z-index:0;pointer-events:none}
 .hud{position:sticky;top:0;z-index:20;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 16px;background:var(--bg);border-bottom:var(--px) solid var(--bg3);font-family:var(--title);font-size:10px;color:var(--yellow)}
-.hud .grp{display:flex;gap:16px;align-items:center}
+.hud .grp{display:flex;gap:12px;align-items:center;white-space:nowrap}
+#hud-score{display:none}
+body.in-game #hud-score{display:inline}
 main{position:relative;z-index:1;max-width:720px;margin:0 auto;padding:24px 16px 64px}
 .screen{display:none;flex-direction:column;align-items:center;text-align:center;gap:18px;min-height:calc(100dvh - 140px);justify-content:center}
 .screen.active{display:flex}
@@ -66,7 +69,7 @@ canvas#game{width:100%;aspect-ratio:3/4;display:block;background:var(--bg2);imag
 .route .pin::before{content:"";display:block;width:16px;height:16px;margin:0 auto 34px;background:var(--yellow);box-shadow:0 0 0 4px var(--bg)}
 .route .walker{position:absolute;top:30px;left:8%;width:28px;height:28px;margin-left:-14px;animation:walk 4s steps(24) infinite alternate}
 @keyframes walk{to{left:92%}}
-.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:16px;width:100%}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:16px;width:100%}
 .stat{background:var(--bg);padding:14px;text-align:left}
 .stat .n{font-family:var(--title);font-size:16px;color:var(--pink);display:block;margin-bottom:8px;font-variant-numeric:tabular-nums}
 .cake-zone{display:flex;flex-direction:column;align-items:center;margin-top:10px}
@@ -85,6 +88,10 @@ canvas#game{width:100%;aspect-ratio:3/4;display:block;background:var(--bg2);imag
 .cake .stripe{height:12px;background:var(--mint)}
 .cake .plate{height:12px;margin:0 -16px;background:var(--violet)}
 #confetti{position:fixed;inset:0;pointer-events:none;z-index:40}
+canvas#lilies{width:min(100%,440px);aspect-ratio:360/440;display:block}
+.c-w{color:var(--ink)}.c-v{color:var(--violet)}
+.fold{display:inline-block;animation:unfoldx .5s steps(6)}
+@keyframes unfoldx{from{transform:scaleX(0)}to{transform:none}}
 pre#bouquet{font-family:'VT323',monospace;font-size:clamp(15px,4vw,22px);line-height:1.05;margin:0;text-align:left;min-height:13.6em}
 .c-p{color:var(--pink)}.c-m{color:var(--mint)}.c-y{color:var(--yellow)}
 .letter{text-align:left;display:flex;flex-direction:column;gap:14px;font-size:23px}
@@ -92,6 +99,33 @@ pre#bouquet{font-family:'VT323',monospace;font-size:clamp(15px,4vw,22px);line-he
 .letter p.in{opacity:1;transform:none}
 .letter .sign{color:var(--pink)}
 .sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap}
+.hud .right{display:flex;gap:10px;align-items:center}
+.moon-btn{display:inline-flex;align-items:center;gap:8px}
+.moon-btn svg{width:20px;height:20px;flex:none}
+.moon-big svg{width:88px;height:88px;animation:float 3s steps(6) infinite alternate}
+@keyframes float{to{transform:translateY(-8px)}}
+.ow-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:18px;width:100%}
+.ow{position:relative;background:var(--bg2);box-shadow:0 -4px 0 0 var(--bg3),0 4px 0 0 var(--bg3),-4px 0 0 0 var(--bg3),4px 0 0 0 var(--bg3)}
+.ow.open{grid-column:1/-1;box-shadow:0 -4px 0 0 var(--yellow),0 4px 0 0 var(--yellow),-4px 0 0 0 var(--yellow),4px 0 0 0 var(--yellow)}
+.ow-front{width:100%;min-height:136px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;background:transparent;border:0;color:var(--ink);font-family:var(--body);font-size:20px;line-height:1.15;padding:16px 12px;cursor:pointer}
+.ow-front:hover{background:var(--bg3)}
+.ow-front .env{width:56px;height:40px;position:relative;background:var(--ink);box-shadow:inset 0 -4px 0 var(--dim)}
+.ow-front .env::before{content:"";position:absolute;inset:0;background:var(--pink);clip-path:polygon(0 0,100% 0,50% 60%)}
+.ow-front .env::after{content:"";position:absolute;left:22px;top:16px;width:12px;height:12px;background:var(--yellow);clip-path:polygon(50% 100%,0 40%,25% 0,50% 25%,75% 0,100% 40%)}
+.ow.read .env::before{clip-path:polygon(0 0,100% 0,50% 0)}
+.ow.read .ow-front::after{content:"OPENED";position:absolute;top:8px;right:8px;font-family:var(--title);font-size:8px;color:var(--mint)}
+.ow-back{display:none;padding:22px 20px;text-align:left;flex-direction:column;gap:14px;animation:unfold .35s steps(5)}
+.ow.open .ow-back{display:flex}
+.ow.open .ow-front{display:none}
+@keyframes unfold{from{transform:scaleY(.2);opacity:0}to{transform:none;opacity:1}}
+.ow-back h3{font-family:var(--title);font-weight:400;font-size:12px;line-height:1.6;color:var(--yellow);margin:0}
+.ow-back p{font-size:23px}
+.ow-back .row{display:flex;gap:12px;flex-wrap:wrap;align-items:center}
+.meter{flex:1;min-width:160px;height:24px;background:var(--bg);box-shadow:inset 0 0 0 4px var(--violet)}
+.meter i{display:block;height:100%;width:0;background:var(--pink)}
+.sheep{font-family:var(--body);white-space:pre;line-height:1;color:var(--ink);font-size:20px;display:inline-block}
+.sheep.hop{animation:hop .3s steps(3)}
+@keyframes hop{50%{transform:translateY(-14px)}}
 @media (prefers-reduced-motion:reduce){
   *{animation:none!important;transition:none!important}
   .letter p{opacity:1;transform:none}
@@ -104,7 +138,10 @@ pre#bouquet{font-family:'VT323',monospace;font-size:clamp(15px,4vw,22px);line-he
 
 <header class="hud">
   <div class="grp"><span>P1 <span id="hud-name">MIRI</span></span><span id="hud-score">HEARTS 00</span></div>
-  <button class="btn hud-btn" id="music" aria-pressed="false">MUSIC: OFF</button>
+  <div class="right">
+    <button class="btn hud-btn moon-btn" id="moon" hidden><span class="moon-svg" aria-hidden="true"></span>OPEN WHEN</button>
+    <button class="btn hud-btn" id="music" aria-pressed="false">MUSIC: OFF</button>
+  </div>
 </header>
 
 <main>
@@ -126,6 +163,8 @@ pre#bouquet{font-family:'VT323',monospace;font-size:clamp(15px,4vw,22px);line-he
     <p>this game unlocks at midnight on your birthday</p>
     <div class="count" id="countdown" aria-live="off">00:00:00:00</div>
     <p class="dim small">DAYS : HRS : MIN : SEC</p>
+    <p>while you wait, the moon has letters you're allowed to open early.</p>
+    <button class="btn" data-moon>OPEN THE MOON</button>
   </section>
 
   <section class="screen" id="s-title" aria-labelledby="h-title">
@@ -202,7 +241,25 @@ pre#bouquet{font-family:'VT323',monospace;font-size:clamp(15px,4vw,22px);line-he
       <pre id="bouquet" aria-label="An ASCII bouquet of five roses wrapped in paper that says happy bday miri"></pre>
     </div>
     <div class="panel letter" id="letter"></div>
+    <div id="lily-zone" hidden style="width:100%;display:flex;flex-direction:column;align-items:center;gap:16px">
+      <p>roses felt too obvious, so there's a second bouquet.</p>
+      <button class="btn pink" id="lily-btn">UNFOLD THE LILIES</button>
+      <div class="panel" id="lily-panel" hidden style="display:flex;flex-direction:column;align-items:center;gap:14px;background:#0B0618">
+        <canvas id="lilies" role="img" aria-label="A bouquet of red, pink, yellow and cream lilies drawn entirely in tiny colored text characters. Stems grow first, then leaves, then the flowers open."></canvas>
+        <p class="dim small" id="lily-cap" style="opacity:0;transition:opacity 1s">for miri. they won't wilt, and they'll still be here next year.</p>
+      </div>
+    </div>
+    <p id="psst" class="dim" hidden>one more thing. the moon up top has 12 letters for later. open them when you need them.</p>
+    <button class="btn pink" data-moon id="psst-btn" hidden>OPEN THE MOON</button>
     <button class="btn ghost" id="replay">play again</button>
+  </section>
+
+  <section class="screen" id="s-moon" aria-labelledby="h-moon">
+    <div class="moon-big moon-svg" aria-hidden="true"></div>
+    <h2 id="h-moon" tabindex="-1">OPEN WHEN...</h2>
+    <p class="dim">12 letters for later. open one when it fits, not all at once (i know you).</p>
+    <div class="ow-grid" id="ow-grid"></div>
+    <button class="btn" id="moon-back">BACK</button>
   </section>
 </main>
 
@@ -229,11 +286,54 @@ const CONFIG = {
     "happy birthday, miri.",
     "i couldn't be in lahore today, so i built you a tiny arcade instead. you've already beaten the hard parts. this bit is just me talking.",
     "i like talking to you, probably more than i let on. somewhere along the way you became the person i want to tell things to first, the good stuff and the dumb stuff, and i've stopped pretending that's a coincidence.",
-    "islamabad to lahore is about {km} km. close enough that it feels silly, far enough that i can't just show up with a cake. so for now you get pixel candles and ascii roses, and one day i'll trade them in for real ones.",
+    "also, since it's your birthday and i'm allowed to say it out loud: you're the prettiest girl i've ever seen. and no, i'm not just saying that because of the date.",
+    "islamabad to lahore is about {km} km. i know distance is a gamble, and usually i'd play it safe. this time i'm willing to risk it. so for now you get pixel candles and ascii flowers, and one day i'll trade them in for real ones.",
     "i hope this year is kind to you, and i hope today everyone around you spoils you properly. you deserve a loud, happy birthday.",
     "save your progress. there's more where this came from."
   ],
-  signOff: "nan"
+  signOff: "nan",
+  // the moon's open-when letters. type "hug" and "sheep" add a little interaction.
+  openWhen: [
+    { t: "you're sad", p: [
+      "hey. whatever it is, you don't have to fix it tonight.",
+      "text me, even if it's just \"bad day\" with no details. i'll show up with dumb memes and zero judgement, and i'll stay as long as you want.",
+      "you're allowed to be sad and still be the coolest person i know." ] },
+    { t: "you miss me", p: [
+      "good. i miss you too, so at least we're even.",
+      "call me. if i don't pick up, i'm probably asleep with my phone on my face, so call again.",
+      "lahore to islamabad is {km} km, about 4.5 hours on the M-2. i've done that math more times than i'd like to admit." ] },
+    { t: "you wanna hug me", type: "hug", p: [
+      "i can't reach from here, so we're doing it the arcade way.",
+      "press and hold the button until the bar fills up. that's a hug. it counts." ] },
+    { t: "you can't sleep", type: "sheep", p: [
+      "okay, old school method. count sheep with me.",
+      "if you get to 10 and you're still awake, text me. odds are i'm up too." ] },
+    { t: "you had a bad day", p: [
+      "tell me who did it. (kidding. mostly.)",
+      "drink some water and get under a blanket. then send me the full rant, every detail. i'm listening, and i'm on your side by default." ] },
+    { t: "you need a laugh", p: [
+      "what do you call a moon that ate too much birthday cake?",
+      "full.",
+      "i'm sorry. i'm not sorry. you smiled though, i can tell from here." ] },
+    { t: "you're stressed", p: [
+      "breathe for a second. you've gotten through every hard week before this one, and this one is no different.",
+      "do one small thing, then take a break. if you want company while you work, call me and we'll study on mute like weirdos." ] },
+    { t: "you're proud of yourself", p: [
+      "tell me first. i want to be the person you brag to.",
+      "and for the record, i'm proud of you too, even for the small stuff you think nobody noticed." ] },
+    { t: "nobody gets you", p: [
+      "i might not get all of it yet, but i want to.",
+      "tell me the weird version, the one you don't tell people. it won't scare me off." ] },
+    { t: "you wanna fight me", p: [
+      "okay. you win.",
+      "whatever it was, you're probably right (i'd say 60% chance). now come back and talk to me." ] },
+    { t: "you're bored", p: [
+      "send me a photo of whatever is in front of you right now. no fixing your hair, no picking a good angle.",
+      "i'll send one back. that's the whole game, and you can play it any time." ] },
+    { t: "it's your next birthday", p: [
+      "look at you, a whole year older and still opening my letters.",
+      "if we still haven't celebrated in the same city, this is your official reminder to make me fix that." ] }
+  ]
 };
 
 /* ---------- helpers ---------- */
@@ -252,10 +352,12 @@ const kmApart = (() => {
 })();
 
 /* ---------- screens ---------- */
-let current = 's-boot';
+let current = 's-boot', beforeMoon = 's-title';
 function show(id){
+  if (id === 's-moon' && current !== 's-moon') beforeMoon = current;
   document.querySelectorAll('.screen').forEach(s => s.classList.toggle('active', s.id === id));
   current = id;
+  document.body.classList.toggle('in-game', id === 's-l1');
   window.scrollTo(0,0);
   const h = document.querySelector('#'+id+' h1, #'+id+' h2');
   if (h) h.focus({preventScroll:true});
@@ -366,6 +468,7 @@ $('#pw').addEventListener('input', () => { $('#pwmsg').textContent = ''; });
 const preview = new URLSearchParams(location.search).has('preview');
 let lockTimer = null;
 function afterLogin(){
+  $('#moon').hidden = false;
   const bday = new Date(CONFIG.birthday).getTime();
   if (CONFIG.lockUntilBirthday && !preview && Date.now() < bday){
     show('s-lock');
@@ -404,6 +507,11 @@ function renderLevels(){
     });
     box.appendChild(b);
   });
+  const m = document.createElement('button');
+  m.className = 'lvl';
+  m.innerHTML = '<b>BONUS</b><span>THE MOON : 12 open-when letters, unlocked from the start</span>';
+  m.addEventListener('click', () => { blip(660,.06); show('s-moon'); });
+  box.appendChild(m);
 }
 function clear(n){ if (store.get('cleared',0) < n) store.set('cleared', n); }
 document.querySelectorAll('[data-go]').forEach(b => b.addEventListener('click', () => {
@@ -513,6 +621,7 @@ function blowOut(c){
 function bossDefeated(){
   stopMic(); clear(3);
   $('#bossmsg').textContent = 'BOSS DEFEATED. wish saved to the cloud.';
+  $('#s-l3 > p').textContent = 'all 5 candles out. the wish is yours now.';
   $('#boss-next').hidden = false; $('#boss-next').focus();
   confetti();
   [523,659,784,1047].forEach((f,i) => setTimeout(() => blip(f,.15), i*120));
@@ -585,6 +694,9 @@ async function runEnding(){
   clear(4);
   const pre = $('#bouquet'), let_ = $('#letter');
   pre.innerHTML = ''; let_.innerHTML = '';
+  ['#lily-zone','#psst','#psst-btn','#lily-panel'].forEach(s => $(s).hidden = true);
+  LILY.reset();
+  $('#lily-btn').hidden = false;
   for (let i=0;i<BOUQUET.length;i++){
     if (run !== endingRun) return;
     pre.innerHTML += colorLine(BOUQUET[i], i) + (i < BOUQUET.length-1 ? '\n' : '');
@@ -599,7 +711,287 @@ async function runEnding(){
   });
   const ps = [...let_.querySelectorAll('p')];
   for (const p of ps){ if (run !== endingRun) return; await wait(500); p.classList.add('in'); }
+  await wait(600);
+  if (run !== endingRun) return;
+  $('#lily-zone').hidden = false; $('#psst').hidden = false; $('#psst-btn').hidden = false;
 }
+
+/* ---------- lilies: a scene drawn on a tiny canvas, then turned into coloured characters ---------- */
+const LILY = (() => {
+  const W = 360, H = 440;
+  let COLS = 130, ROWS = 99;
+  const RAMP = " .'`,:;-~+=!il1tfjrxnuvczJCLQ0OZmwqpdbkhao*#MW&8%B@";
+  const PAL = {
+    red:    {tip:'#E0283E', base:'#FFC2B4', vein:'#8E1B2A', spot:'#7A0F1F'},
+    pink:   {tip:'#EC5FAE', base:'#FFE3F1', vein:'#A0306E', spot:'#8E2460'},
+    cream:  {tip:'#F7EAD0', base:'#FFFFFF', vein:'#CDAE80', spot:null},
+    yellow: {tip:'#F6C628', base:'#FFF4B8', vein:'#B8860B', spot:'#C96A12'},
+    magenta:{tip:'#C2185B', base:'#F8B8D8', vein:'#6E0F35', spot:'#5A0A2B'}
+  };
+  const F = [
+    {x:180,y:92, r:58,rot:.15, tilt:.92,c:'red',    o:0},
+    {x:100,y:132,r:52,rot:-.4, tilt:.88,c:'pink',   o:1},
+    {x:262,y:126,r:52,rot:.5,  tilt:.88,c:'cream',  o:2},
+    {x:56, y:214,r:46,rot:-.7, tilt:.85,c:'yellow', o:3},
+    {x:306,y:206,r:46,rot:.8,  tilt:.85,c:'magenta',o:4},
+    {x:140,y:200,r:56,rot:-.15,tilt:.92,c:'cream',  o:5},
+    {x:224,y:196,r:56,rot:.3,  tilt:.92,c:'pink',   o:6},
+    {x:96, y:290,r:42,rot:-.9, tilt:.85,c:'red',    o:7},
+    {x:266,y:288,r:42,rot:.9,  tilt:.85,c:'yellow', o:8},
+    {x:182,y:280,r:48,rot:0,   tilt:.9, c:'red',    o:9}
+  ];
+  const BUDS = [{x:132,y:44},{x:232,y:40},{x:40,y:132},{x:322,y:116},{x:182,y:16}];
+  const LEAVES = [[-2.5,92],[-2.15,78],[-1.85,64],[-0.7,70],[-0.45,86],[2.5-Math.PI,94],[2.2-Math.PI,80],[1.9-Math.PI,66]].map(([a,l],i)=>({a,l,i}));
+  const BX = 180, BY = 432, KX = 180, KY = 338;
+  const clamp = v => Math.max(0, Math.min(1, v));
+  const easeOut = v => 1 - Math.pow(1 - v, 3);
+  const back = v => { const c = 1.6; return 1 + (c + 1) * Math.pow(v - 1, 3) + c * Math.pow(v - 1, 2); };
+  const allStems = F.map(f => ({x:f.x,y:f.y})).concat(BUDS);
+
+  function stem(ctx, s, i, prog){
+    if (prog <= 0) return;
+    const off = (i % 5 - 2) * 3;
+    const p0 = {x: BX + off, y: BY}, p1 = {x: KX + off * .6, y: KY}, p2 = {x: s.x, y: s.y + 10};
+    const cx = (p1.x + p2.x) / 2 + (p2.x - p1.x) * .15, cy = p1.y - (p1.y - p2.y) * .55;
+    ctx.strokeStyle = i % 2 ? '#4FAE45' : '#3C9440'; ctx.lineWidth = 3.2; ctx.lineCap = 'round';
+    ctx.beginPath(); ctx.moveTo(p0.x, p0.y);
+    const a = Math.min(1, prog * 1.6);
+    ctx.lineTo(p0.x + (p1.x - p0.x) * a, p0.y + (p1.y - p0.y) * a);
+    if (prog > .625){
+      const q = (prog - .625) / .375, N = 24;
+      for (let k = 1; k <= Math.round(N * q); k++){
+        const t = k / N, u = 1 - t;
+        ctx.lineTo(u*u*p1.x + 2*u*t*cx + t*t*p2.x, u*u*p1.y + 2*u*t*cy + t*t*p2.y);
+      }
+    }
+    ctx.stroke();
+  }
+  function leaf(ctx, L, prog){
+    if (prog <= 0) return;
+    const len = L.l * easeOut(prog);
+    ctx.save(); ctx.translate(KX, KY + 18 - (L.i % 3) * 14); ctx.rotate(L.a);
+    const g = ctx.createLinearGradient(0, 0, len, 0); g.addColorStop(0, '#2E7D32'); g.addColorStop(1, '#8BD46E');
+    ctx.fillStyle = g; ctx.beginPath(); ctx.moveTo(0, 0);
+    ctx.quadraticCurveTo(len * .5, -len * .16, len, 0); ctx.quadraticCurveTo(len * .5, len * .12, 0, 0); ctx.fill();
+    ctx.restore();
+  }
+  function bud(ctx, x, y, s, col){
+    if (s <= 0) return;
+    ctx.save(); ctx.translate(x, y); ctx.scale(s, s);
+    const g = ctx.createLinearGradient(0, 12, 0, -22); g.addColorStop(0, '#5DBB4C'); g.addColorStop(1, col || '#A8D98A');
+    ctx.fillStyle = g; ctx.beginPath(); ctx.moveTo(0, 12);
+    ctx.quadraticCurveTo(9, -4, 0, -24); ctx.quadraticCurveTo(-9, -4, 0, 12); ctx.fill(); ctx.restore();
+  }
+  function petal(ctx, len, wid, p, k){
+    const g = ctx.createLinearGradient(0, 0, 0, -len);
+    g.addColorStop(0, p.base); g.addColorStop(.35, p.base); g.addColorStop(1, p.tip);
+    ctx.fillStyle = g; ctx.beginPath(); ctx.moveTo(0, 0);
+    ctx.bezierCurveTo(wid, -len * .25, wid * .8, -len * .75, wid * .15, -len * .98);
+    ctx.quadraticCurveTo(0, -len * 1.04, -wid * .15, -len * .98);
+    ctx.bezierCurveTo(-wid * .8, -len * .75, -wid, -len * .25, 0, 0); ctx.fill();
+    ctx.strokeStyle = p.vein; ctx.lineWidth = 2.2; ctx.stroke();
+    ctx.strokeStyle = p.vein; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.moveTo(0, -len * .08); ctx.lineTo(0, -len * .85); ctx.stroke();
+    if (p.spot){ ctx.fillStyle = p.spot; for (let d = 0; d < 6; d++){ const t = .2 + d * .07; ctx.fillRect(((d * 37 + k * 11) % 7 - 3) * wid * .09, -len * t, 2, 2); } }
+  }
+  function flower(ctx, f, b){
+    const p = PAL[f.c];
+    if (b <= 0) return;
+    const open = back(b), len = f.r * (0.35 + 0.65 * open), wid = f.r * 0.27 * (0.4 + 0.6 * open);
+    const spread = 0.35 + 0.65 * open;
+    ctx.save(); ctx.translate(f.x, f.y); ctx.rotate(f.rot); ctx.scale(1, f.tilt);
+    for (let k = 0; k < 6; k++){
+      ctx.save(); ctx.rotate((k * Math.PI / 3) * spread + (1 - spread) * -0.9 + (k % 2) * .08);
+      petal(ctx, len * (k % 2 ? .9 : 1), wid * (k % 2 ? .85 : 1), p, k); ctx.restore();
+    }
+    if (open > .6){
+      ctx.strokeStyle = '#E9F5C9'; ctx.lineWidth = 1;
+      for (let k = 0; k < 6; k++){
+        const a = k * Math.PI / 3 + .5, r = len * .45;
+        ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(Math.cos(a) * r, Math.sin(a) * r); ctx.stroke();
+        ctx.fillStyle = '#B5491A'; ctx.fillRect(Math.cos(a) * r - 2, Math.sin(a) * r - 1.5, 4, 3);
+      }
+    }
+    ctx.fillStyle = '#D6F0A0'; ctx.beginPath(); ctx.arc(0, 0, f.r * .08, 0, 7); ctx.fill();
+    ctx.restore();
+  }
+  function scene(ctx, t){
+    allStems.forEach((s, i) => stem(ctx, s, i, clamp((t - i * .1) / 2.0)));
+    LEAVES.forEach((L, j) => leaf(ctx, L, clamp((t - 1.3 - j * .09) / 1.1)));
+    const r = clamp((t - 2.2) / .6);
+    if (r > 0){
+      ctx.fillStyle = '#FF6FAE';
+      ctx.save(); ctx.translate(KX, KY + 6); ctx.scale(r, r);
+      ctx.fillRect(-14, -5, 28, 10);
+      ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(-26, -14); ctx.lineTo(-26, 10); ctx.closePath(); ctx.fill();
+      ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(26, -14); ctx.lineTo(26, 10); ctx.closePath(); ctx.fill();
+      ctx.fillRect(-8, 4, 5, 22); ctx.fillRect(4, 4, 5, 20); ctx.restore();
+    }
+    BUDS.forEach((b, i) => bud(ctx, b.x, b.y, easeOut(clamp((t - 2.0 - i * .12) / .7)), '#D8E9A8'));
+    const order = [...F].sort((a, b) => a.y - b.y);
+    order.forEach(f => {
+      const budIn = easeOut(clamp((t - 2.1 - f.o * .06) / .6));
+      const b = clamp((t - 3.0 - f.o * .3) / 1.3);
+      if (b < .25) bud(ctx, f.x, f.y + 6, budIn * (1 - b * 2), PAL[f.c].tip);
+      flower(ctx, f, b);
+    });
+  }
+  const END = 3.0 + 9 * .3 + 1.3 + .2;
+
+  let cvs, vctx, off, octx, cw, ch, raf = 0, shimmer = 0, last = null, playing = false;
+  function setup(){
+    cvs = $('#lilies'); vctx = cvs.getContext('2d');
+    const cssW = cvs.getBoundingClientRect().width || 360, dpr = Math.min(3, devicePixelRatio || 1);
+    COLS = Math.max(100, Math.min(170, Math.round(cssW / 2.5))); ROWS = Math.round(COLS * (H / W) * 0.62);
+    off = document.createElement('canvas'); off.width = COLS; off.height = ROWS;
+    octx = off.getContext('2d', {willReadFrequently: true});
+    const cssH = cssW * H / W;
+    cvs.width = Math.round(cssW * dpr); cvs.height = Math.round(cssH * dpr);
+    vctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    cw = cssW / COLS; ch = cssH / ROWS;
+    vctx.font = `bold ${(ch * 1.3).toFixed(1)}px "VT323", monospace`; vctx.textBaseline = 'top';
+  }
+  function sample(t){
+    octx.setTransform(1, 0, 0, 1, 0, 0); octx.clearRect(0, 0, COLS, ROWS);
+    octx.setTransform(COLS / W, 0, 0, ROWS / H, 0, 0); scene(octx, t);
+    return octx.getImageData(0, 0, COLS, ROWS).data;
+  }
+  function paint(d, jitter){
+    vctx.clearRect(0, 0, COLS * cw, ROWS * ch);
+    for (let y = 0; y < ROWS; y++) for (let x = 0; x < COLS; x++){
+      const i = (y * COLS + x) * 4, a = d[i + 3] / 255;
+      if (a < .12) continue;
+      const r = d[i], g = d[i + 1], b = d[i + 2];
+      let lum = (0.55 * Math.max(r, g, b) + 0.45 * (.3 * r + .59 * g + .11 * b)) / 255 * (0.35 + 0.65 * a);
+      let k = Math.max(1, Math.min(RAMP.length - 1, Math.round(lum * (RAMP.length - 1))));
+      if (jitter && Math.random() < .06) k = Math.max(1, Math.min(RAMP.length - 1, k + (Math.random() < .5 ? -2 : 2)));
+      vctx.fillStyle = `rgb(${Math.min(255, r * 1.08 | 0)},${Math.min(255, g * 1.08 | 0)},${Math.min(255, b * 1.08 | 0)})`;
+      vctx.fillText(RAMP[k], x * cw, y * ch - ch * .15);
+    }
+  }
+  function play(){
+    if (playing) return; playing = true;
+    setup(); cancelAnimationFrame(raf); clearInterval(shimmer);
+    $('#lily-cap').style.opacity = 0;
+    const done = () => {
+      last = sample(END); paint(last, false); playing = false;
+      $('#lily-cap').style.opacity = 1;
+      if (!reduce) shimmer = setInterval(() => { if (current === 's-end' && !$('#lily-panel').hidden) paint(last, true); }, 140);
+    };
+    if (reduce){ done(); return; }
+    const t0 = performance.now(); let lastBeat = -1;
+    let lastPaint = 0;
+    const frame = now => {
+      const t = (now - t0) / 1000;
+      if (now - lastPaint > 30){ lastPaint = now; paint(sample(t), false); }
+      const beat = Math.floor(t * 4);
+      if (beat !== lastBeat && t > 3 && t < END){ lastBeat = beat; blip(700 + beat * 25, .04, 'triangle', .015); }
+      if (t < END) raf = requestAnimationFrame(frame); else done();
+    };
+    raf = requestAnimationFrame(frame);
+  }
+  function reset(){ cancelAnimationFrame(raf); clearInterval(shimmer); playing = false; }
+  addEventListener('resize', () => { if (last && !playing){ setup(); paint(last, false); } });
+  return { play, reset };
+})();
+$('#lily-btn').addEventListener('click', () => {
+  $('#lily-btn').hidden = true; $('#lily-panel').hidden = false;
+  LILY.play();
+});
+
+/* ---------- the moon ---------- */
+function moonSVG(){
+  const S = 16, px = [];
+  for (let y=0; y<S; y++) for (let x=0; x<S; x++){
+    const a = (x-7.5)**2 + (y-8)**2 <= 6.6**2;
+    const b = (x-10.8)**2 + (y-6.2)**2 <= 5.4**2;
+    if (a && !b) px.push(`<rect x="${x}" y="${y}" width="1" height="1" fill="${(x-7.5)**2+(y-8)**2 > 5.2**2 && x < 7 ? '#F2C94C' : '#FFE066'}"/>`);
+  }
+  px.push('<rect x="5" y="9" width="1" height="1" fill="#1B1035"/><rect x="4" y="11" width="1" height="1" fill="#FF6FAE"/>');
+  px.push('<rect x="13" y="12" width="1" height="1" fill="#F5EEFF"/><rect x="14" y="2" width="1" height="1" fill="#F5EEFF"/><rect x="12" y="14" width="1" height="1" fill="#7CF2C8"/>');
+  return `<svg viewBox="0 0 16 16" shape-rendering="crispEdges" xmlns="http://www.w3.org/2000/svg">${px.join('')}</svg>`;
+}
+document.querySelectorAll('.moon-svg').forEach(el => el.innerHTML = moonSVG());
+$('#moon').addEventListener('click', () => { blip(880,.06); show(current === 's-moon' ? beforeMoon : 's-moon'); });
+document.querySelectorAll('[data-moon]').forEach(b => b.addEventListener('click', () => { blip(880,.06); show('s-moon'); }));
+$('#moon-back').addEventListener('click', () => show(beforeMoon));
+
+function buildOpenWhen(){
+  const grid = $('#ow-grid'), read = store.get('read', []);
+  CONFIG.openWhen.forEach((card, i) => {
+    const el = document.createElement('div');
+    el.className = 'ow' + (read.includes(i) ? ' read' : '');
+    const front = document.createElement('button');
+    front.className = 'ow-front';
+    front.setAttribute('aria-expanded', 'false');
+    front.innerHTML = '<span class="env" aria-hidden="true"></span><span></span>';
+    front.lastChild.textContent = 'open when ' + card.t;
+    const back = document.createElement('div');
+    back.className = 'ow-back';
+    const h = document.createElement('h3'); h.textContent = 'OPEN WHEN ' + card.t.toUpperCase(); h.tabIndex = -1;
+    back.appendChild(h);
+    card.p.forEach(t => { const p = document.createElement('p'); p.textContent = t.replace('{km}', kmApart); back.appendChild(p); });
+    if (card.type === 'hug') back.appendChild(hugWidget());
+    if (card.type === 'sheep') back.appendChild(sheepWidget());
+    const close = document.createElement('button');
+    close.className = 'btn ghost'; close.style.alignSelf = 'flex-start'; close.textContent = 'fold it back up';
+    close.addEventListener('click', () => { el.classList.remove('open'); front.setAttribute('aria-expanded','false'); front.focus(); });
+    back.appendChild(close);
+    front.addEventListener('click', () => {
+      grid.querySelectorAll('.ow.open').forEach(o => { o.classList.remove('open'); o.querySelector('.ow-front').setAttribute('aria-expanded','false'); });
+      el.classList.add('open', 'read'); front.setAttribute('aria-expanded','true');
+      const r = store.get('read', []); if (!r.includes(i)){ r.push(i); store.set('read', r); }
+      blip(700,.05); setTimeout(() => blip(1050,.08), 70);
+      h.focus({preventScroll:true});
+      el.scrollIntoView({block:'nearest', behavior: reduce ? 'auto' : 'smooth'});
+    });
+    el.append(front, back);
+    grid.appendChild(el);
+  });
+}
+function hugWidget(){
+  const w = document.createElement('div'); w.className = 'row';
+  w.innerHTML = '<button class="btn pink" type="button">HOLD TO HUG</button><div class="meter" role="progressbar" aria-label="Hug strength" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i></i></div>';
+  const msg = document.createElement('p'); msg.setAttribute('role','status'); msg.style.width = '100%'; msg.style.color = 'var(--yellow)';
+  w.appendChild(msg);
+  const btn = w.querySelector('button'), bar = w.querySelector('.meter'), fill = bar.querySelector('i');
+  let v = 0, held = false, raf = 0, last = 0, done = false;
+  const step = t => {
+    const dt = t - last; last = t;
+    v = held ? Math.min(100, v + dt/40) : Math.max(0, v - dt/25);
+    fill.style.width = v + '%'; bar.setAttribute('aria-valuenow', Math.round(v));
+    if (held && Math.round(v) % 20 === 0) blip(300 + v*6, .03, 'triangle', .02);
+    if (v >= 100 && !done){
+      done = true; held = false;
+      msg.textContent = 'HUG DELIVERED TO ISLAMABAD. one real hug owed, redeemable in person.';
+      btn.textContent = 'HUG AGAIN'; confetti();
+    }
+    if (held || v > 0) raf = requestAnimationFrame(step);
+  };
+  const start = e => { e.preventDefault(); if (done){ done = false; msg.textContent = ''; } held = true; last = performance.now(); cancelAnimationFrame(raf); raf = requestAnimationFrame(step); };
+  const stop = () => { held = false; };
+  btn.addEventListener('pointerdown', start);
+  ['pointerup','pointerleave','pointercancel'].forEach(ev => btn.addEventListener(ev, stop));
+  btn.addEventListener('keydown', e => { if ((e.key === ' ' || e.key === 'Enter') && !held) start(e); });
+  btn.addEventListener('keyup', e => { if (e.key === ' ' || e.key === 'Enter') stop(); });
+  return w;
+}
+function sheepWidget(){
+  const w = document.createElement('div'); w.className = 'row';
+  w.innerHTML = '<span class="sheep" aria-hidden="true">  __  \n (oo)~\n  ||||</span><button class="btn" type="button">COUNT A SHEEP</button><span class="count" style="font-size:18px">0</span>';
+  const msg = document.createElement('p'); msg.setAttribute('role','status'); msg.style.width = '100%'; msg.style.color = 'var(--yellow)';
+  w.appendChild(msg);
+  const sheep = w.querySelector('.sheep'), btn = w.querySelector('button'), out = w.querySelector('.count');
+  let n = 0;
+  btn.addEventListener('click', () => {
+    n++; out.textContent = n;
+    sheep.classList.remove('hop'); void sheep.offsetWidth; sheep.classList.add('hop');
+    blip(520 + (n%5)*60, .06, 'triangle', .03);
+    if (n === 10) msg.textContent = 'still awake? okay, text me. i probably am too.';
+    else if (n === 25) msg.textContent = 'miri. it\'s been 25 sheep. put the phone down. (after you text me.)';
+  });
+  return w;
+}
+buildOpenWhen();
 $('#replay').addEventListener('click', () => { G.done = false; store.set('cleared', 0); setScore(0); show('s-title'); });
 </script>
 </body>
